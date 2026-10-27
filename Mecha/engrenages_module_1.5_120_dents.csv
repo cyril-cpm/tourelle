@@ -1,0 +1,9 @@
+Petit_Gear_Dents,Diametre_Petit_mm,Rapport,Diviseur_60,Robustesse
+60,90.0,2:1,Oui,Excellente
+40,60.0,3:1,Non (diviseur de 120),Excellente
+30,45.0,4:1,Oui,Tres bonne
+24,36.0,5:1,Non (diviseur de 120),Tres bonne
+20,30.0,6:1,Oui,Bonne
+15,22.5,8:1,Oui,Correcte
+12,18.0,10:1,Oui,Limite acceptable
+10,15.0,12:1,Oui,Delicat (refroidissement requis)
