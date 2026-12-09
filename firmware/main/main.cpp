@@ -6,6 +6,7 @@
 #include "Led.h"
 #include "HP_ESP32Servo.h"
 #include "STServo.h"
+#include "STR_STServo.h"
 
 Settingator& STR = Settingator::GetInstance();
 
@@ -29,6 +30,23 @@ TimerHandle_t servoLogTimer;
 bool shouldLogServo = false;
 
 STServoHandler STS(26, 25, 1000000, UART_NUM_2);
+
+using STSBuffer = std::array<uint8_t, 0X100>;
+
+// class STR_Sts : STR_Type<STSBuffer>
+// {
+// 	public:
+// 		STR_Sts(const char* name = "STS") : STR_Type<STSBuffer>(fBuffer, name) {
+//
+// 		}
+//
+// 	private:
+// 		STSBuffer	fBuffer;
+//
+// };
+
+STR_Type<STSBuffer> stsBuffer("STS");
+
 STServo horServo(0x02);
 STServo vertServo(0x01);
 
@@ -38,13 +56,6 @@ static void	SetServoDefaultAngle()
 	STS.SyncWrite({ horServo, vertServo }, REG_MIN_ANGLE_LIMIT, (uint16_t)0);
 	STS.SyncWrite({ horServo, vertServo }, REG_RESPONSE_STATUS_LVL, (uint8_t)0);
 }
-
-STR_Bool 	mode(false, "MODE");
-STR_Int32	horPos(0, "HOR_POS");
-STR_Int32	horSpeed(0, "HOR_SPEED");
-STR_Int32	vertPos(0, "VERT_POS");
-STR_Int32	vertSpeed(0, "VERT_SPEED");
-
 #define HID_0 GPIO_NUM_16
 #define HID_1 GPIO_NUM_17
 
@@ -219,41 +230,11 @@ extern "C" void app_main(void)
 			SetServoDefaultAngle();
 		});
 
-	mode.SetCallback([]() {
-			STS.SyncWrite(
-					{ vertServo, horServo },
-					REG_OPERATION_MODE,
-					(uint8_t)(mode ? 1 : 0)
+	stsBuffer.SetCallback([](){
+			STS.SendPacket(
+					((STSBuffer&)stsBuffer).data(),
+					((STSBuffer&)stsBuffer).size()
 				);
-
-			// if (mode)
-			// {
-			// 	vertServo.SetOperationMode(1);
-			// 	vTaskDelay(pdMS_TO_TICKS(10));
-			// 	horServo.SetOperationMode(1);
-			// }
-			// else
-			// {
-			// 	vertServo.SetOperationMode(0);
-			// 	vTaskDelay(pdMS_TO_TICKS(10));
-			// 	horServo.SetOperationMode(0);
-			// }
-	});
-
-	horPos.SetCallback([]() {
-			horServo.SetTargetPosition(horPos);
-		});
-
-	horSpeed.SetCallback([]() {
-			horServo.SetRunningSpeed(horSpeed);
-		});
-
-	vertPos.SetCallback([]() {
-			vertServo.SetTargetPosition(vertPos);
-		});
-
-	vertSpeed.SetCallback([]() {
-			vertServo.SetRunningSpeed(vertSpeed);
 		});
 
 	// vertServo.UnlockEPROM();
